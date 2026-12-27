@@ -41,16 +41,17 @@ and handles later corrections, deletions and analytics queries.
 **Test data is never trained on.** See step 03 for how data is split. Without this rule, the
 analytics numbers mean nothing.
 
-**Lab internals (step 01).** `adapter.py` and `live.py` do not import Gradio; only `app.py` does.
-`live.py` runs one worker thread that does every transcription, one at a time.
+**Lab internals (step 01).** Only `app.py`, `training_tab.py` and `ui.py` import Gradio. `live.py`
+runs one worker thread for all live transcription. A lock shared with `compare.py` lets only one
+model run at a time.
 Sessions are keyed by Gradio's session hash. The browser sends each piece of audio as a temporary WAV
 file, which `app.py` deletes as soon as it is read.
 
 **Models (step 02).** `lab/models.toml` is the list; `models.py` reads it, downloads and loads. One
 model is shared by all open pages. A separate thread loads a new model while the old one keeps
 working, so both are in memory for a moment. `LiveService.model_state().in_use` is the model in use.
-A switch can happen between two utterances, so anything that stores a result (step 03) must take the
-model `id` together with the text, inside `LiveService._transcribe`.
+A switch can happen between two utterances, so anything that stores a live result must take the model
+`id` together with the text, inside `LiveService._transcribe`. Step 03 does not use live results.
 
 **FastConformer runs through onnx-asr** (MIT), which computes the input features. The model card does
 not say which features it needs; NeMo's defaults (80 mel bands, 8x subsampling) work. In a first try by
@@ -59,6 +60,28 @@ the user it was the best of three models. That is an impression, not a measureme
 **Both Czech models are tied to Common Voice.** The fayx model names a model trained on Common Voice
 11 as its origin. The FastConformer reports its results on Common Voice 21 and does not state its
 training data. Do not compare models on Common Voice alone (step 05).
+
+**Models are graded side by side (step 03).** Every recording goes to all chosen models, one after
+another, as exactly the samples that are saved. The person sees the texts in random order without model
+names. Texts with the same words (ignoring case and punctuation) share one grade. Every text needs a
+grade before saving, because grading only the bad ones would distort the comparison. The default is all
+downloaded models. If the choice changes between recordings, compare grades only on clips that all
+compared models have. A model added later has no grades on old clips; step 05 runs it on their audio.
+
+**Training clips are transcribed whole**, not split at pauses as in the Live tab, so live results can
+be worse. Clips are 0.5 to 30 seconds long.
+
+**The split is chosen when a speaker is added** and nothing can change it. Phrases are in
+`lab/phrases/train.txt` and `test.txt`. Never move a phrase between them once anyone has recorded it.
+They were written for this project instead of taken from Common Voice, which both Czech models are
+tied to.
+
+**Consent texts are numbered files** in `lab/consent/`. Never edit one that somebody has agreed to: add
+the next number, and every speaker is asked again. Version 1 covers use on this computer only, so
+sharing (step 04) needs version 2.
+
+**Speakers are deleted with a script**, `scripts/speakers.ps1`, not in the web page, so that friends
+cannot do it in step 04.
 
 ## Can corrections improve the model?
 

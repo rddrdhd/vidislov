@@ -15,6 +15,15 @@
 - A clear message when several people use it at once and must wait.
 - A short Czech guide for friends: how to open it, allow the microphone, and record well.
 
+Left open by step 03:
+
+- The Training tab lists all nicknames, lets anyone record as any of them, shows everyone's counts and
+  lets a new speaker choose the split. Friends should see only themselves.
+- The choice of compared models is per page. Different choices make grades hard to compare and force
+  models to be loaded again, so fix it for friends.
+- The tab is in English, except the consent.
+- The consent text says nobody else has access. It needs a new version that mentions Gradio's servers.
+
 ## Know before sharing
 
 - The app runs on the user's computer, which must stay on. All processing happens there.

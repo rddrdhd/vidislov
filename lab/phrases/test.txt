@@ -1,0 +1,82 @@
+# Phrases for speakers in the test part. Never move a phrase to train.txt: see docs/plan/README.md.
+# One sentence per line, numbers written as words. Written for this project, so the license is MIT.
+Dobrý den, máte ještě volný stůl pro čtyři?
+Kolik stojí jedna jízdenka do Olomouce?
+Třetí ulice vpravo a pak pořád rovně.
+Babička přinesla ze sklepa tři sklenice okurek.
+Můžeš mi prosím podat tu modrou tužku?
+Zítra má pršet, tak si vezmi deštník.
+Vlak z Pardubic přijede o deset minut později.
+Jiří se přestěhoval do Kroměříže.
+Nerozuměl jsem, můžete to zopakovat?
+V kolik hodin zavírá lékárna?
+Potřebuju vyměnit žárovku v předsíni.
+Čtyřicet dva korun a padesát haléřů.
+Kateřina letos nastoupí do první třídy.
+Ta polévka je moc slaná.
+Pozor, za tebou jede auto!
+Sejdeme se v půl osmé před divadlem.
+Včera večer jsme se dívali na starý český film.
+Nezapomeň zavřít okno, než odejdeš.
+Doktor říkal, že mám hodně pít a odpočívat.
+Koupil jsem dvě kila brambor a svazek ředkviček.
+Kde jsou tady prosím toalety?
+Řeka se po dešti rozlila až k silnici.
+Myslím, že to není dobrý nápad.
+Vašek zapomněl ve škole svačinu i přezůvky.
+Schůzka se přesouvá na čtvrtek odpoledne.
+Bolí mě v krku a mám teplotu.
+Na dvoře štěká pes od sousedů.
+Kdy ti skončí poslední přednáška?
+Tenhle svetr mi upletla teta z Vysočiny.
+Prosím vás, jede tahle tramvaj na nádraží?
+Děkuju, to je od tebe moc hezké.
+Autobus číslo sto dvacet pět dneska nejede.
+Přední kolo je potřeba dofouknout.
+Markéta umí zahrát na housle skoro všechno.
+Ne, to jsem vůbec neříkal.
+Na stromě sedělo šest vrabců a jedna sýkorka.
+Účet zaplatím kartou, jestli to jde.
+Tatínek opravuje starou skříň po dědečkovi.
+Haló, slyšíte mě dobře?
+Letadlo do Barcelony odlétá ve čtvrt na sedm.
+Zapomněl jsem heslo a nemůžu se přihlásit.
+Venku je mlha, že není vidět na krok.
+Hned jsem zpátky, jenom si odskočím pro chleba.
+Zkoušku udělalo jen osmnáct studentů ze třiceti.
+Pod mostem se utvořila tenká vrstva ledu.
+Chtěla bych se objednat na středu dopoledne.
+Kdo z vás umí vařit svíčkovou?
+Ondřej bydlí ve třetím patře bez výtahu.
+Příští týden budu mít konečně volno.
+Ten hrad postavili někdy ve čtrnáctém století.
+Vypni prosím tu troubu, už je to hotové.
+Nejradši mám vanilkovou zmrzlinu s jahodami.
+Proč jsi mi o tom neřekla dřív?
+Klíče leží na stole vedle novin.
+Sestřenice čeká dvojčata.
+Musíme si pospíšit, za chvíli zavírají.
+Na horách napadlo přes noc třicet centimetrů sněhu.
+Máš chuť na kafe, nebo radši čaj?
+Pan Dvořák má dnes kancelář zavřenou.
+Tlačítko výtahu nefunguje, půjdeme po schodech.
+Všechno nejlepší k narozeninám!
+Zahni doleva hned za benzinovou pumpou.
+Kočka se celý den vyhřívá na parapetu.
+Dneska jsem ušel přes dvanáct tisíc kroků.
+Nevadí, příště to určitě vyjde.
+Kuřecí řízek s bramborovým salátem, prosím.
+Mohl bys mluvit trochu pomaleji?
+Naše třída pojede na výlet do Českého Krumlova.
+Ztratila se mi peněženka i s občankou.
+Dědeček chodí každé ráno krmit slepice.
+Jestli chceš, můžu tě tam zítra odvézt.
+Hasiči přijeli během pěti minut.
+Telefon mi zazvonil přímo uprostřed koncertu.
+Dort peču podle receptu od maminky.
+Přečetla jsem tu knížku za jediný víkend.
+Zub mě bolí už od pondělí.
+Mladší bratr pracuje v Ostravě jako řidič.
+Rozbila se nám pračka a opravář přijde až v úterý.
+Co budeme dělat, když nepřijde nikdo?
+Tak zatím ahoj, večer ti zavolám.

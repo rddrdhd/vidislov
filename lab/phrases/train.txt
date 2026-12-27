@@ -1,0 +1,161 @@
+# Phrases for speakers in the training part. None of them may be in test.txt.
+# One sentence per line, numbers written as words. Written for this project, so the license is MIT.
+Dobré ráno, jak ses vyspal?
+Dám si jedno velké pivo a utopence.
+Příští zastávka je Hlavní nádraží.
+Můžu si od tebe půjčit nabíječku?
+Zapomněla jsem doma brýle na čtení.
+Řekni mu, ať přijde o hodinu dřív.
+Kolik je hodin?
+Máme rezervaci na jméno Novotný.
+V lese rostou borůvky a sem tam i hřiby.
+Tři sta třicet tři stříbrných stříkaček.
+Dneska večer hraje Sparta proti Brnu.
+Prosím vás, kde se tady dá zaparkovat?
+Lenka se vrátila z Německa minulý pátek.
+Nechci tě rušit, zavolám později.
+Na zahradě kvetou šeříky a třešně.
+Kup prosím mléko, máslo a deset rohlíků.
+To snad nemyslíš vážně!
+Úřad má otevřeno jen v pondělí a ve středu.
+Řidič zastavil těsně před přechodem.
+Jmenuju se Tereza a bydlím v Plzni.
+Jaké máte dneska polední menu?
+Musím si dojít pro balík na poštu.
+Děti stavěly na dvoře sněhuláka.
+Už jsem ti to říkal nejmíň pětkrát.
+Bude to dohromady dvě stě osmdesát korun.
+Po obědě si půjdu na chvíli lehnout.
+Hynek nesnáší vařenou mrkev.
+Nevíte, jestli tu poblíž není bankomat?
+Vítr shodil ze střechy několik tašek.
+Tenhle vlak staví ve všech stanicích.
+Celý den jsem nic nejedla, mám hrozný hlad.
+Petr s Janou se budou v červnu brát.
+Můžeš prosím ztlumit tu televizi?
+Vchod je z druhé strany budovy.
+Příliš rychle mluvíš, nestíhám to.
+Děda byl celý život truhlářem.
+Kdy naposledy jste byla u zubaře?
+Tramvaj číslo sedmnáct má dnes výluku.
+Koupili jsme byt v Hradci Králové.
+Tak co, jak dopadla ta zkouška?
+Švestkový koláč už je v troubě.
+Je mi zima, zavřeš prosím dveře?
+Volal ti někdo z pojišťovny.
+Skřivan zpíval vysoko nad polem.
+Pojedeme přes Jihlavu, nebo přes Tábor?
+Na parkovišti zůstala stát jen dvě auta.
+Neboj se, ono to dobře dopadne.
+Zítra vstávám už ve čtyři ráno.
+Ten film mě vůbec nebavil.
+Šárka běhá třikrát týdně kolem přehrady.
+Kde jsi celou dobu byl?
+Hrnec s guláškem je v ledničce.
+Prosím jednu zpáteční do Českých Budějovic.
+Sousedka nám zalévá kytky, když jsme pryč.
+Volejte prosím záchranku, pán omdlel!
+Potřebuju to mít hotové do konce měsíce.
+Řízky byly křupavé a brambory akorát měkké.
+Za dvacet minut začíná další přednáška.
+Nemáš náhodou drobné na parkování?
+V zimě jezdíme lyžovat do Jeseníků.
+Štěpán si zlomil ruku na skateboardu.
+Tady se nesmí kouřit.
+Vybila se mi baterka v telefonu.
+Máš pravdu, omlouvám se.
+Mamka říkala, že máme přijít na oběd.
+Do Vánoc zbývá jen čtrnáct dní.
+Na stole ležel otevřený dopis bez podpisu.
+Můžeme se sejít třeba ve čtvrtek?
+Kohoutek v koupelně zase kape.
+Přeju vám hezký zbytek dne.
+Bratranec chová včely a prodává med.
+Kolik lidí přijde na tu oslavu?
+Počkej na mě, hned jsem dole.
+Sníh roztál a cesty jsou samá louže.
+Paní učitelka nám dala těžký domácí úkol.
+Raději půjdu pěšky, je to kousek.
+Vzala sis ty prášky?
+Růžena prodává na trhu čerstvá vajíčka.
+V osm hodin večer začínají zprávy.
+Já nevím, zeptej se Honzy.
+Ta cesta trvala skoro šest hodin.
+Na letiště jezdí autobus každých patnáct minut.
+Promiňte, tady je obsazeno.
+Pes zase sežral celou krabici sušenek.
+Zvolte prosím jinou možnost.
+Rodiče slaví třicáté výročí svatby.
+Mně se víc líbí ta zelená.
+Dálnice je kvůli nehodě uzavřená.
+Kdybych měl víc času, naučil bych se španělsky.
+Otevřete prosím učebnici na straně padesát šest.
+Na obloze nebyl jediný mráček.
+Co si dáte k pití?
+Musím si nechat ostříhat vlasy.
+Vojta dostal k narozeninám nové kolo.
+Dejte to prosím sem, na zem.
+Celou noc jsem kašlal a nemohl usnout.
+Bez cukru to není ono.
+Tohle zboží bohužel nemůžeme vrátit.
+Náš tým skončil na druhém místě.
+Je tady někdo?
+Ve skříni visí tři košile a jedno sako.
+Zdeněk má ordinaci hned vedle školky.
+Pošli mi to prosím e-mailem.
+Teplota klesla v noci na minus osm.
+Nikdy předtím jsem neviděla moře.
+Vezmi si čepici, fouká studený vítr.
+Kde se dá koupit lístek na metro?
+Ta židle je rozviklaná, nesedej si na ni.
+Celkem nás bylo jednadvacet.
+Radši bych zůstal doma a četl si.
+Dorazili jsme až po půlnoci.
+Kvůli dešti se zápas odkládá.
+Nejdřív oloupejte cibuli a nakrájejte ji nadrobno.
+Znáš tu novou kavárnu na náměstí?
+Strýc Bořivoj řídí kamion po celé Evropě.
+Chvíli počkejte, přepojím vás.
+Všichni už seděli u stolu.
+Třináctého září máme třídní schůzky.
+Ten batoh váží aspoň patnáct kilo.
+Copak je tohle za otázku?
+Budu potřebovat váš podpis tady dole.
+V rybníku plavou kapři a jedna štika.
+Moc ráda vás poznávám.
+Ztlum to rádio, prosím tě.
+Vyhrál jsem v tombole láhev vína.
+Kolem kostela vedla úzká dlážděná ulička.
+Dneska je úterý, nebo už středa?
+Alžběta studuje práva v Praze.
+Pokračujte rovně a u semaforu odbočte vpravo.
+Potkal jsem ve městě starého spolužáka.
+Nechal jsi rozsvíceno v garáži.
+Tohle víno je na mě moc suché.
+Uprostřed náměstí stojí kašna se sochou.
+Kdo dneska umyje nádobí?
+Zapsala jsem se na kurz keramiky.
+Tvoje sestra ti nechala vzkaz.
+Trochu přidej, nebo nám to ujede.
+Jeden lístek pro dospělého a dva pro děti.
+Mlýn u potoka je dávno opuštěný.
+Jak se to česky řekne?
+Skoro bych zapomněl, volal pan Říha.
+Máte tyhle boty i ve velikosti čtyřicet jedna?
+Uklidni se a začni od začátku.
+O prázdninách budu pracovat v knihovně.
+Přišel jsem o práci, ale našel jsem si lepší.
+Slunce zapadá krátce po deváté.
+Chleba je v pytlíku na lince.
+Pustíte mě prosím, já tady vystupuju.
+Kosmetička mi doporučila jiný krém.
+Vrátný nás bez průkazu nepustil dovnitř.
+Myslíš, že to stihneme?
+Jaroslav sbírá staré pohlednice z Krkonoš.
+Stačí to zahřát v mikrovlnce dvě minuty.
+Hlavně na nic nezapomeň.
+Výstava potrvá do konce října.
+Nahoře na kopci stojí stará rozhledna.
+Není zač, rád jsem pomohl.
+Mám strašnou žízeň, dáš mi napít?
+Přesně tak to bylo.

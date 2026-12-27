@@ -5,6 +5,10 @@ import numpy as np
 
 from vidislov.segmenter import BLOCK_SIZE, SAMPLE_RATE, Segmenter
 
+MIN_RECORDING_S = 0.5
+MAX_RECORDING_S = 30  # Whisper is trained on pieces of at most 30 seconds
+MIN_PEAK = 0.01  # of full scale; a muted microphone stays below this
+
 
 def to_mono_float(samples: np.ndarray) -> np.ndarray:
     """Convert (n,) or (n, channels) samples, signed integer or float, to mono float32."""
@@ -75,3 +79,28 @@ class StreamAdapter:
         self._rest = audio[end:]
         blocks = (audio[i : i + BLOCK_SIZE] for i in range(0, end, BLOCK_SIZE))
         return [u for block in blocks if (u := self._segmenter.feed(block)) is not None]
+
+
+def read_recording(path: str) -> np.ndarray:
+    """Read a whole audio file as mono int16 at 16 kHz, the format in which clips are saved."""
+    resampler = av.AudioResampler(format="s16", layout="mono", rate=SAMPLE_RATE)
+    frames: list[av.AudioFrame | None] = []
+    with av.open(path) as file:
+        for frame in file.decode(audio=0):
+            frames += resampler.resample(frame)
+    frames += resampler.resample(None)
+    # The last call returns [None] if the file already had the right format.
+    parts = [frame.to_ndarray().reshape(-1) for frame in frames if frame is not None]
+    return np.concatenate(parts) if parts else np.empty(0, dtype=np.int16)
+
+
+def recording_problem(audio: np.ndarray) -> str | None:
+    """Return why an int16 recording is not worth keeping, or None if it is fine."""
+    duration = len(audio) / SAMPLE_RATE
+    if duration < MIN_RECORDING_S:
+        return "The recording is too short. Record again."
+    if duration > MAX_RECORDING_S:
+        return f"The recording is longer than {MAX_RECORDING_S} seconds. Record a shorter one."
+    if np.abs(to_mono_float(audio)).max() < MIN_PEAK:
+        return "The recording is silent. Check the microphone and record again."
+    return None

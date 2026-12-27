@@ -6,8 +6,9 @@
 
 ## Main idea
 
-Grades from step 03 cannot compare models, because each model was graded on different phrases. Run
-**every model on the same test clips** and compare those results.
+Run **every model on the same test clips** and compare those results. In step 03, all models chosen at
+the time already transcribed the same recording, but the choice can change and models are added later.
+Fill in what is missing. Compare the grades people gave only on clips graded for all compared models.
 
 ## Build
 

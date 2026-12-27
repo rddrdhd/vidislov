@@ -6,6 +6,7 @@ import threading
 import time
 from collections import deque
 from collections.abc import Callable
+from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -114,10 +115,16 @@ class LiveService:
     """Owns the model and the sessions. One thread transcribes everything, one job at a time.
 
     Another thread loads models, so the old model keeps working until the new one is ready.
+    Whoever else transcribes must hold the same `busy` lock, so that only one model runs at a time.
     """
 
-    def __init__(self, load_model: Callable[[Model, Callable[[str], None]], SpeechModel]):
+    def __init__(
+        self,
+        load_model: Callable[[Model, Callable[[str], None]], SpeechModel],
+        busy: AbstractContextManager | None = None,
+    ):
         self._load_model = load_model
+        self._busy = busy or threading.Lock()
         self._jobs: queue.Queue[tuple[LiveSession, np.ndarray]] = queue.Queue()
         self._sessions: dict[str, LiveSession] = {}
         self._lock = threading.Lock()
@@ -213,7 +220,8 @@ class LiveService:
         with self._lock:
             _, model = self._current
         try:
-            return model.transcribe(utterance)
+            with self._busy:
+                return model.transcribe(utterance)
         except Exception:
             log.exception("Transcription failed")
             return "[this part could not be transcribed]"

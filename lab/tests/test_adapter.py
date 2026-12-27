@@ -1,6 +1,13 @@
+import wave
+
 import numpy as np
 import pytest
-from vidislov_lab.adapter import StreamAdapter, to_mono_float
+from vidislov_lab.adapter import (
+    StreamAdapter,
+    read_recording,
+    recording_problem,
+    to_mono_float,
+)
 
 from vidislov.segmenter import SAMPLE_RATE
 
@@ -82,3 +89,29 @@ def test_can_be_used_again_after_flush_and_at_another_rate():
 
 def test_empty_chunk():
     assert StreamAdapter().feed(48_000, np.empty(0, dtype=np.int16)) == []
+
+
+@pytest.mark.parametrize(("rate", "channels"), [(16_000, 1), (44_100, 1), (48_000, 2)])
+def test_a_recording_becomes_mono_16_khz(tmp_path, rate, channels):
+    path = tmp_path / "recording.wav"
+    samples = int16(tone(1, rate))
+    with wave.open(str(path), "wb") as file:
+        file.setnchannels(channels)
+        file.setsampwidth(2)
+        file.setframerate(rate)
+        file.writeframes(np.repeat(samples, channels).tobytes())
+    audio = read_recording(str(path))
+    assert audio.dtype == np.int16
+    assert audio.ndim == 1
+    assert len(audio) == pytest.approx(16_000, abs=100)
+    assert np.abs(audio).max() == pytest.approx(np.abs(samples).max(), rel=0.05)
+    assert recording_problem(audio) is None
+
+
+@pytest.mark.parametrize(
+    ("seconds", "level", "message"),
+    [(0.1, 9_000, "too short"), (31, 9_000, "longer than 30"), (2, 0, "silent"), (0, 0, "short")],
+)
+def test_useless_recordings_are_refused(seconds, level, message):
+    audio = np.full(int(seconds * 16_000), level, dtype=np.int16)
+    assert message in recording_problem(audio)

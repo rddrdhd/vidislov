@@ -27,6 +27,7 @@ glasses, giving deaf people live captions. Model size and latency matter as much
 - `.\scripts\lint.ps1`: ruff; `-Fix` applies fixes
 - `.\scripts\setup-lab.ps1`: install the lab into the same `.venv`
 - `.\scripts\lab.ps1`: start the lab web page
+- `.\scripts\speakers.ps1`: list saved speakers; `--delete NICKNAME` removes one with all clips
 
 Scripts must work in Windows PowerShell 5.1: ASCII only, no `&&`, check `$LASTEXITCODE`.
 

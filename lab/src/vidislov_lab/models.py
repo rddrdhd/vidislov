@@ -1,10 +1,13 @@
 """The list of models in lab/models.toml, and how to download and load them. No Gradio here."""
 
 import re
+import threading
 import tomllib
+from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from weakref import WeakValueDictionary
 
 from vidislov.transcriber import Transcriber
 from vidislov_lab.live import SpeechModel
@@ -115,6 +118,27 @@ def load_model(model: ModelInfo, on_progress: Callable[[str], None]) -> SpeechMo
         folder = _download(model, on_progress)
     on_progress("Loading into memory")
     return BACKENDS[model.backend].load(folder)
+
+
+class SharedModels:
+    """Loads models like `load`, but a model that is still in use somewhere is not loaded again."""
+
+    def __init__(self, load: Callable[[ModelInfo, Callable[[str], None]], SpeechModel]):
+        self._load = load
+        self._lock = threading.Lock()
+        self._loading: defaultdict[str, threading.Lock] = defaultdict(threading.Lock)
+        # Forgets a model when nobody uses it, so its memory is released.
+        self._loaded: WeakValueDictionary[str, SpeechModel] = WeakValueDictionary()
+
+    def __call__(self, model: ModelInfo, on_progress: Callable[[str], None]) -> SpeechModel:
+        with self._lock:
+            loading = self._loading[model.id]
+        with loading:  # one lock per model, so a long download does not block the others
+            loaded = self._loaded.get(model.id)
+            if loaded is None:
+                loaded = self._load(model, on_progress)
+                self._loaded[model.id] = loaded
+            return loaded
 
 
 def _download(model: ModelInfo, on_progress: Callable[[str], None]) -> Path:

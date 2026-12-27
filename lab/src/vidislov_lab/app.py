@@ -3,6 +3,7 @@
 import html
 import os
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -13,8 +14,19 @@ import gradio as gr
 from dotenv import load_dotenv
 from gradio.processing_utils import audio_from_file
 
+from vidislov_lab.compare import Comparison
 from vidislov_lab.live import LiveService
-from vidislov_lab.models import ModelInfo, find_model, label, load_model, read_models
+from vidislov_lab.models import (
+    ModelInfo,
+    SharedModels,
+    find_model,
+    label,
+    load_model,
+    read_models,
+)
+from vidislov_lab.storage import Storage
+from vidislov_lab.training_tab import build_training_tab
+from vidislov_lab.ui import QUICK, status_line
 
 DEFAULT_MODEL = "whisper-small"
 CHUNK_S = 0.25  # how often the browser sends audio
@@ -26,23 +38,22 @@ CSS = """
     font-size: 2rem; line-height: 1.5;
     background: #000; color: #fff; -webkit-text-fill-color: #fff; opacity: 1;
 }
-#states .state {
+.states .state {
     font-size: 1.4rem; font-weight: 600; padding: 0.5rem 1rem;
     background: #000; color: #fff; border-left: 0.75rem solid #9e9e9e;
 }
 #model-status .state { font-size: 1rem; }
-#states .listening, #states .ready { border-color: #4caf50; }
-#states .transcribing { border-color: #42a5f5; }
-#states .loading, #states .starting { border-color: #ffeb3b; }
-#states .lagging, #states .problem { background: #ffeb3b; color: #000; border-color: #d50000; }
+.states .listening, .states .ready { border-color: #4caf50; }
+.states .transcribing { border-color: #42a5f5; }
+.states .loading, .states .starting { border-color: #ffeb3b; }
+.states .lagging, .states .problem { background: #ffeb3b; color: #000; border-color: #d50000; }
+.phrase { font-size: 1.8rem; line-height: 1.4; padding: 0.5rem 0; }
 """
 
 
-def status_line(state: str, message: str) -> str:
-    return f'<div class="state {state}" role="status">{html.escape(message)}</div>'
-
-
-def build_page(live: LiveService, models: dict[str, ModelInfo]) -> gr.Blocks:
+def build_page(
+    live: LiveService, models: dict[str, ModelInfo], storage: Storage, comparison: Comparison
+) -> gr.Blocks:
     def choices() -> list[tuple[str, str]]:
         return [(label(model), model.id) for model in models.values()]
 
@@ -93,9 +104,6 @@ def build_page(live: LiveService, models: dict[str, ModelInfo]) -> gr.Blocks:
     def on_close(request: gr.Request) -> None:
         live.close(request.session_hash)
 
-    # Handlers are quick, and one page must not wait for another.
-    quick = {"concurrency_limit": None, "show_progress": "hidden"}
-
     with gr.Blocks(title="vidislov lab", analytics_enabled=False) as page:
         with gr.Tab("Live"):
             selector = gr.Dropdown(
@@ -105,7 +113,7 @@ def build_page(live: LiveService, models: dict[str, ModelInfo]) -> gr.Blocks:
                 filterable=False,
                 interactive=False,  # until the first refresh
             )
-            with gr.Column(elem_id="states"):
+            with gr.Column(elem_classes="states"):
                 model_status = gr.HTML(elem_id="model-status")
                 status = gr.HTML()
             seen_changes = gr.State(-1)
@@ -121,22 +129,22 @@ def build_page(live: LiveService, models: dict[str, ModelInfo]) -> gr.Blocks:
                 autoscroll=True,
             )
             clear = gr.Button("Clear text")
-        with gr.Tab("Training"):
-            gr.Markdown("Coming soon")
+        with gr.Tab("Training") as training:
+            build_training_tab(training, storage, comparison, models)
         with gr.Tab("Analytics"):
             gr.Markdown("Coming soon")
 
-        microphone.start_recording(on_start, **quick)
+        microphone.start_recording(on_start, **QUICK)
         # Without a time limit the stream runs until the user stops it.
-        microphone.stream(on_audio, microphone, stream_every=CHUNK_S, time_limit=None, **quick)
-        microphone.stop_recording(on_stop, **quick)
-        clear.click(on_clear, outputs=captions, **quick)
-        selector.input(on_select, selector, **quick)
+        microphone.stream(on_audio, microphone, stream_every=CHUNK_S, time_limit=None, **QUICK)
+        microphone.stop_recording(on_stop, **QUICK)
+        clear.click(on_clear, outputs=captions, **QUICK)
+        selector.input(on_select, selector, **QUICK)
         gr.Timer(REFRESH_S).tick(
             refresh,
             inputs=seen_changes,
             outputs=[status, captions, model_status, selector, seen_changes],
-            **quick,
+            **QUICK,
         )
         page.unload(on_close)
     return page
@@ -148,10 +156,12 @@ def main() -> None:
     # A private folder, removed at exit, for the audio pieces Gradio writes to disk.
     with tempfile.TemporaryDirectory(prefix="vidislov-lab-", ignore_cleanup_errors=True) as temp:
         os.environ["GRADIO_TEMP_DIR"] = temp
-        live = LiveService(load_model)
+        load = SharedModels(load_model)
+        busy = threading.Lock()
+        live = LiveService(load, busy)
         live.start()
         live.select(find_model(models, DEFAULT_MODEL))
-        page = build_page(live, models)
+        page = build_page(live, models, Storage(), Comparison(load, busy))
         page.launch(server_name="127.0.0.1", share=False, inbrowser=True, css=CSS)
 
 

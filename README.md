@@ -65,8 +65,8 @@ computer. Run `setup.ps1` first, then:
 
 Press the record button on the **Live** tab, allow the microphone, and speak. Text appears after each
 pause. The line above the text shows what is happening, including when transcription falls behind.
-Audio is not kept: the browser's short pieces are deleted as soon as they are read. The **Training**
-and **Analytics** tabs are not built yet.
+The Live tab does not keep audio: the browser's short pieces are deleted as soon as they are read.
+The **Analytics** tab is not built yet.
 
 ### Models
 
@@ -86,6 +86,47 @@ load.
 To add a Whisper-type model in CTranslate2 format, add an entry to
 [lab/models.toml](lab/models.toml), which explains the fields, and restart the lab. Check the
 model's license first.
+
+### Training data
+
+The **Training** tab collects recordings for testing and training models. It does not train anything.
+
+1. Choose who is speaking. A new speaker enters a nickname, agrees to the
+   [consent text](lab/consent/1.md) (in Czech), and is used either for training or for testing. This
+   cannot be changed later. For testing, pick 2 or 3 different voices.
+2. Read the phrase shown, or choose **Speak freely**. Press stop when done.
+3. Grade each text, correct the text if something else was said, and save.
+
+All chosen models transcribe the same recording, one after another. Their texts are shown in random
+order without model names, so that every model is graded fairly; the names appear after saving. Texts
+with the same words are graded together. Fewer models are faster: change them under
+**Models to compare**.
+
+The phrases are in [lab/phrases/](lab/phrases/), written for this project.
+
+Everything is saved in `data/`, which git ignores:
+
+- `data/lab.sqlite`: speakers, texts and grades
+- `data/audio/`: recordings as WAV files with random names
+
+**Back it up.** `data/` is the only copy. Stop the lab, then copy the whole folder to a disk that
+only you can read, for example:
+
+```powershell
+Copy-Item data "E:\vidislov-backup-$(Get-Date -Format yyyy-MM-dd)" -Recurse
+```
+
+To restore it, stop the lab and copy the folder back as `data`.
+
+**Delete a speaker** with all their recordings and texts. Delete them from your backups too, by
+replacing old backups with a new one.
+
+```powershell
+.\scripts\speakers.ps1                     # list speakers
+.\scripts\speakers.ps1 --delete NICKNAME   # asks before deleting
+```
+
+### Tests
 
 `test.ps1` includes the lab's tests if the lab is installed.
 
@@ -114,7 +155,14 @@ the history.
 | `lab/src/vidislov_lab/models.py` | Reads the list, downloads and loads models |
 | `lab/src/vidislov_lab/nemo.py` | Backend for FastConformer models |
 | `lab/src/vidislov_lab/live.py` | Live sessions, model switching and the transcription worker |
-| `lab/src/vidislov_lab/app.py` | Web page (Gradio) |
+| `lab/src/vidislov_lab/app.py` | Web page (Gradio) with the Live tab |
+| `lab/src/vidislov_lab/training_tab.py` | Training tab |
+| `lab/src/vidislov_lab/ui.py` | Small parts shared by the tabs |
+| `lab/src/vidislov_lab/compare.py` | Runs several models on one recording, prepares grading |
+| `lab/src/vidislov_lab/storage.py` | Database and audio files in `data/` |
+| `lab/src/vidislov_lab/speakers.py` | Command to list and delete speakers |
+| `lab/src/vidislov_lab/texts.py` | Reads the phrases and the consent text |
+| `lab/phrases/`, `lab/consent/` | Phrases to read, consent text by version |
 | `lab/tests/` | Lab tests |
 | `CLAUDE.md`, `.claude/` | Instructions and permissions for Claude Code |
 
