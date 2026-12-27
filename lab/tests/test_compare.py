@@ -4,8 +4,16 @@ from dataclasses import dataclass
 
 import numpy as np
 import pytest
-from vidislov_lab.compare import Comparison, Result, complete_grades, to_candidates, words
+from vidislov_lab.compare import (
+    Comparison,
+    Result,
+    compare_words,
+    complete_grades,
+    to_candidates,
+    words,
+)
 from vidislov_lab.models import SharedModels
+from vidislov_lab.ui import heard_text
 
 AUDIO = np.zeros(16_000, dtype=np.float32)
 
@@ -41,6 +49,28 @@ def in_order(results):
 def test_words_ignore_case_punctuation_and_unicode_form():
     assert words(" Dobrý  den, Řehoři! ") == words("dobry\u0301 den řehoři")
     assert words("dobrý") != words("dobry")
+
+
+def test_differences_from_the_correct_text_are_found():
+    assert compare_words("dobrý sen - všem", "Dobrý den, přeju všem.") == [
+        ("dobrý", "same"),
+        ("sen", "different"),
+        ("-", "same"),
+        ("všem", "same"),
+    ]
+    assert compare_words("dobrý všem", "Dobrý den všem!") == [
+        ("dobrý", "same"),
+        ("den", "missing"),
+        ("všem", "same"),
+    ]
+    assert compare_words("ahoj ahoj", "Ahoj.") == [("ahoj", "same"), ("ahoj", "different")]
+    assert compare_words("", "Ahoj.") == [("Ahoj.", "missing")]
+
+
+def test_heard_text_marks_differences_and_escapes_html():
+    shown = heard_text("A", [("<i>", "same"), ("sen", "different"), ("den", "missing")])
+    assert "&lt;i&gt; <mark>sen</mark> <del>den</del>" in shown
+    assert "heard nothing" in heard_text("A", [])
 
 
 def test_every_model_hears_the_same_audio_and_is_loaded_once():

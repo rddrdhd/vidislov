@@ -9,7 +9,7 @@ One file per step, one Claude Code session per step. Start each session with:
 | [00 Rename](00-rename.md) | Code uses the name `vidislov` | done |
 | [01 Live tab](01-live-tab.md) | Web page with start/stop and live text | done |
 | [02 Model selection](02-model-selection.md) | Choose a model in the UI | done |
-| [03 Training tab](03-training-tab.md) | Record, grade and correct phrases; saved as data | todo |
+| [03 Training tab](03-training-tab.md) | Record, grade and correct phrases; saved as data | done |
 | [04 Sharing](04-sharing.md) | Friends can use it from their own devices | todo |
 | [05 Analytics tab](05-analytics-tab.md) | Fair comparison of models and versions | todo |
 | [06 Fine-tuning](06-fine-tuning.md) | First model trained on collected data | todo |
@@ -82,6 +82,10 @@ sharing (step 04) needs version 2.
 
 **Speakers are deleted with a script**, `scripts/speakers.ps1`, not in the web page, so that friends
 cannot do it in step 04.
+
+**Look of the page.** Theme and CSS are in `ui.py`. Gradio's own markup can change between versions, so
+check the page by eye after an upgrade. Gradio's run history is off (`run_history=False`): it would
+keep recordings and texts in the browser, where deleting a speaker cannot reach them.
 
 ## Can corrections improve the model?
 

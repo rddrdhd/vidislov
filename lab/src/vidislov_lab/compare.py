@@ -7,6 +7,7 @@ import unicodedata
 from collections.abc import Callable, Sequence
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 
 import numpy as np
 
@@ -17,6 +18,24 @@ def words(text: str) -> str:
     """Return the text without case, punctuation and extra spaces, to compare only the words."""
     text = unicodedata.normalize("NFC", text).casefold()
     return " ".join("".join(c if c.isalnum() else " " for c in text).split())
+
+
+def compare_words(output: str, correct: str) -> list[tuple[str, str]]:
+    """Return the words of the output as "same" or "different", and those it lacks as "missing".
+
+    Case and punctuation do not count, as in words().
+    """
+    heard, wanted = output.split(), correct.split()
+    matcher = SequenceMatcher(None, [words(w) for w in heard], [words(w) for w in wanted], False)
+    parts = []
+    for change, start, end, wanted_start, wanted_end in matcher.get_opcodes():
+        if change == "insert":
+            missing = wanted[wanted_start:wanted_end]
+            parts += [(word, "missing") for word in missing if words(word)]
+        else:
+            kind = "same" if change == "equal" else "different"
+            parts += [(word, kind if words(word) else "same") for word in heard[start:end]]
+    return parts
 
 
 @dataclass(frozen=True)

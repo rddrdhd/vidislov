@@ -95,7 +95,8 @@ The **Training** tab collects recordings for testing and training models. It doe
    [consent text](lab/consent/1.md) (in Czech), and is used either for training or for testing. This
    cannot be changed later. For testing, pick 2 or 3 different voices.
 2. Read the phrase shown, or choose **Speak freely**. Press stop when done.
-3. Grade each text, correct the text if something else was said, and save.
+3. If something else was said, correct the text. Words that a model got wrong are marked.
+4. Grade each text and save.
 
 All chosen models transcribe the same recording, one after another. Their texts are shown in random
 order without model names, so that every model is graded fairly; the names appear after saving. Texts
@@ -157,7 +158,7 @@ the history.
 | `lab/src/vidislov_lab/live.py` | Live sessions, model switching and the transcription worker |
 | `lab/src/vidislov_lab/app.py` | Web page (Gradio) with the Live tab |
 | `lab/src/vidislov_lab/training_tab.py` | Training tab |
-| `lab/src/vidislov_lab/ui.py` | Small parts shared by the tabs |
+| `lab/src/vidislov_lab/ui.py` | Theme, CSS and small parts shared by the tabs |
 | `lab/src/vidislov_lab/compare.py` | Runs several models on one recording, prepares grading |
 | `lab/src/vidislov_lab/storage.py` | Database and audio files in `data/` |
 | `lab/src/vidislov_lab/speakers.py` | Command to list and delete speakers |

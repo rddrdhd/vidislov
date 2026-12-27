@@ -95,6 +95,15 @@ def test_from_consent_to_a_saved_clip(tab, storage, recording):
     assert tab.draft is None
 
 
+def test_differences_follow_the_correct_text(tab, storage, recording):
+    speaker_id = storage.add_speaker("Eva", "train", 1)
+    tab.call("on_recorded", str(recording), speaker_id, "read", "Ahoj!", ["whisper-base"], None)
+    assert tab.draft.candidates[0].output == "ahoj světe"
+    assert "<mark>světe</mark>" in tab.values["Text A"]
+    tab.call("on_correct", tab.draft, "Ahoj, světe!")
+    assert "<mark>" not in tab.values["Text A"]
+
+
 def test_a_silent_recording_is_refused_and_deleted(tab, storage, tmp_path):
     speaker_id = storage.add_speaker("Eva", "train", 1)
     path = tmp_path / "silent.wav"

@@ -10,11 +10,18 @@ import gradio as gr
 import numpy as np
 
 from vidislov_lab.adapter import read_recording, recording_problem, to_mono_float
-from vidislov_lab.compare import Candidate, Comparison, complete_grades, to_candidates, words
+from vidislov_lab.compare import (
+    Candidate,
+    Comparison,
+    compare_words,
+    complete_grades,
+    to_candidates,
+    words,
+)
 from vidislov_lab.models import ModelInfo, local_files
 from vidislov_lab.storage import GRADES, Storage, Transcription
 from vidislov_lab.texts import next_phrase, read_consent, read_phrases
-from vidislov_lab.ui import QUICK, status_line
+from vidislov_lab.ui import QUICK, heard_text, status_line
 
 NEW_SPEAKER = "new"  # in the list of speakers; real ids are random
 
@@ -51,6 +58,17 @@ def letter(number: int) -> str:
     return chr(ord("A") + number)
 
 
+def copy_from(number: int):
+    """Return the handler that takes one of the texts as the correct one."""
+
+    def on_copy(current: Draft | None):
+        if current is None or number >= len(current.candidates):
+            return gr.skip()
+        return current.candidates[number].output
+
+    return on_copy
+
+
 def build_training_tab(
     tab: gr.Tab, storage: Storage, comparison: Comparison, models: dict[str, ModelInfo]
 ) -> None:
@@ -71,14 +89,20 @@ def build_training_tab(
 
     def counts_line() -> str:
         counts = [f"{html.escape(s.nickname)} <b>{s.clips}</b>" for s in storage.speakers()]
-        return f"Saved phrases: {', '.join(counts) or 'none yet'}"
+        return f'<div class="note">Saved phrases: {", ".join(counts) or "none yet"}</div>'
 
     # Each of these returns updates for some components, as {component: new value}.
+
+    def heard(candidates: Sequence[Candidate], text: str) -> dict:
+        return {
+            outputs[number]: heard_text(letter(number), compare_words(candidate.output, text))
+            for number, candidate in enumerate(candidates)
+        }
 
     def without_results() -> dict:
         return {
             draft: None,
-            status: "",
+            status: status_line("stopped", "Press Record, speak, then press Stop."),
             results_box: gr.update(visible=False),
             correct: "",
             save: gr.update(interactive=False),
@@ -94,11 +118,15 @@ def build_training_tab(
             task = prompt or "You have read all phrases. Choose Speak freely."
         else:
             task = "Say anything, up to 30 seconds. Nothing private about you or other people."
+        can_record = mode_value == "free" or prompt is not None
+        updates = without_results()
+        if not can_record:
+            updates[status] = ""
         return {
-            **without_results(),
+            **updates,
             phrase: prompt,
             task_text: f'<div class="phrase">{html.escape(task)}</div>',
-            recorder: gr.update(value=None, visible=mode_value == "free" or prompt is not None),
+            recorder: gr.update(value=None, visible=can_record),
             counts: counts_line(),
         }
 
@@ -128,6 +156,7 @@ def build_training_tab(
             consent_box: gr.update(visible=speaker_id is not None and not has_consent),
             new_speaker: gr.update(visible=is_new),
             agree: False,
+            mode: gr.update(visible=has_consent),
             work: gr.update(visible=has_consent),
             **(next_task(speaker_id, mode_value) if has_consent else without_results()),
         }
@@ -151,6 +180,7 @@ def build_training_tab(
             nickname: "",
             split: None,
             agree: False,
+            mode: gr.update(visible=True),
             work: gr.update(visible=True),
             **next_task(speaker_id, mode_value),
         }
@@ -215,19 +245,26 @@ def build_training_tab(
         state, message = "ready", "Check the text, grade what the models heard, and save."
         if failed:
             state, message = "problem", f"Failed: {', '.join(failed)}. {message}"
+        text = prompt or candidates[0].output
         updates = {
             draft: replace(new, candidates=tuple(candidates)),
             status: status_line(state, message),
             results_box: gr.update(visible=True),
-            correct: prompt or candidates[0].output,
+            correct: text,
             save: gr.update(interactive=True),
+            **heard(candidates, text),
         }
         for number, candidate in enumerate(candidates):
             is_correct = prompt is not None and words(candidate.output) == words(prompt)
             updates[rows[number]] = gr.update(visible=True)
-            updates[outputs[number]] = candidate.output
             updates[grades[number]] = "correct" if is_correct else None
         yield updates
+
+    def on_correct(current: Draft | None, text: str) -> dict:
+        """Mark the differences again while the correct text is being edited."""
+        if current is None or not current.candidates:
+            return {outputs[0]: gr.skip()}
+        return heard(current.candidates, text)
 
     def on_again(old: Draft | None) -> dict:
         discard(old)
@@ -275,74 +312,93 @@ def build_training_tab(
     phrase = gr.State(None)
     known_models = gr.State([model.id for model in at_start])
 
-    speaker = gr.Dropdown(
-        label="Who is speaking?", choices=speaker_choices(), value=None, filterable=False
-    )
-    with gr.Column(visible=False) as consent_box:
-        with gr.Column(visible=False) as new_speaker:
-            nickname = gr.Textbox(
-                label="Nickname", info="Do not use a full name.", max_length=30, max_lines=1
-            )
-            split = gr.Radio(
-                label="Use this voice for",
-                info="Cannot be changed later. Testing needs 2 or 3 different voices. "
-                "No model is ever trained on them.",
-                choices=[("Training", "train"), ("Testing", "test")],
-                value=None,
-            )
-        gr.Markdown(consent_text)
-        agree = gr.Checkbox(label="Souhlasím s uložením a použitím nahrávek, jak je popsáno výše")
-        begin = gr.Button("Continue", variant="primary")
-
-    with gr.Column(visible=False) as work:
+    with gr.Row(equal_height=True):
+        speaker = gr.Dropdown(
+            label="Who is speaking?",
+            choices=speaker_choices(),
+            value=None,
+            filterable=False,
+            min_width=220,
+        )
         mode = gr.Radio(
             label="Mode",
             choices=[("Read a phrase", "read"), ("Speak freely", "free")],
             value="read",
+            visible=False,
+            min_width=280,
         )
-        task_text = gr.HTML()
-        recorder = gr.Audio(
-            label="Recording",
-            sources=["microphone"],
-            type="filepath",
-            editable=False,
-            buttons=[],
-        )
+
+    with gr.Row(visible=False) as consent_box:
+        with gr.Column(scale=3, min_width=320):
+            gr.Markdown(consent_text)
+        with gr.Column(scale=2, min_width=280):
+            with gr.Column(visible=False) as new_speaker:
+                nickname = gr.Textbox(
+                    label="Nickname", info="Do not use a full name.", max_length=30, max_lines=1
+                )
+                split = gr.Radio(
+                    label="Use this voice for",
+                    info="Cannot be changed later. Testing needs 2 or 3 different voices. "
+                    "No model is ever trained on them.",
+                    choices=[("Training", "train"), ("Testing", "test")],
+                    value=None,
+                )
+            agree = gr.Checkbox(
+                label="Souhlasím s uložením a použitím nahrávek, jak je popsáno v textu"
+            )
+            begin = gr.Button("Continue", variant="primary")
+
+    with gr.Column(visible=False) as work:
+        with gr.Row(elem_classes="stage"):
+            with gr.Column(scale=3, min_width=300):
+                task_text = gr.HTML()
+            with gr.Column(scale=2, min_width=300):
+                recorder = gr.Audio(
+                    label="Recording",
+                    sources=["microphone"],
+                    type="filepath",
+                    editable=False,
+                    buttons=[],
+                )
         with gr.Column(elem_classes="states"):
             status = gr.HTML()
         with gr.Column(visible=False) as results_box:
             correct = gr.Textbox(
                 label="Correct text",
-                info="Write exactly what was said, including colloquial forms (dobrej, not "
-                "dobrý), with normal punctuation and numbers written as words.",
-                lines=2,
+                info="Write exactly what was said: colloquial forms (dobrej, not dobrý), normal "
+                "punctuation, numbers as words. Below, yellow words differ from this text and "
+                "crossed-out words are missing.",
+                lines=1,
+                max_lines=4,
             )
             rows, outputs, grades = [], [], []
-            for number in range(len(models)):
-                with gr.Group(visible=False) as row:
-                    output = gr.Textbox(
-                        label=f"Text {letter(number)}",
-                        placeholder="(heard nothing)",
-                        interactive=False,
-                    )
-                    grade = gr.Radio(label="Grade", choices=list(GRADES), value=None)
-                    copy = gr.Button("Copy to correct text", size="sm")
-                copy.click(lambda text: text, output, correct, **QUICK)
-                rows.append(row)
-                outputs.append(output)
-                grades.append(grade)
-        with gr.Row():
-            save = gr.Button("Save and next", variant="primary", interactive=False)
-            again = gr.Button("Record again")
-            skip = gr.Button("Skip")
+            with gr.Row(elem_classes="cards"):
+                for number in range(len(models)):
+                    with gr.Group(visible=False) as row:
+                        output = gr.HTML(label=f"Text {letter(number)}")
+                        grade = gr.Radio(
+                            label=f"Grade for text {letter(number)}",
+                            show_label=False,
+                            container=False,
+                            choices=[(name.capitalize(), name) for name in GRADES],
+                            value=None,
+                            elem_classes="grades",
+                        )
+                        copy = gr.Button("Use as correct text", size="sm")
+                    copy.click(copy_from(number), draft, correct, **QUICK)
+                    rows.append(row)
+                    outputs.append(output)
+                    grades.append(grade)
+        with gr.Row(elem_classes="actions"):
+            save = gr.Button("Save and next", variant="primary", interactive=False, scale=2)
+            again = gr.Button("Record again", scale=1)
+            skip = gr.Button("Skip", scale=1)
         with gr.Accordion("Models to compare", open=False):
-            gr.Markdown(
-                "Every chosen model hears the same recording. Texts are in random order, and "
-                "model names appear after saving, so they cannot influence the grade. Fewer "
-                "models are faster. To add a model to this list, choose it once in the Live tab."
-            )
             compared = gr.CheckboxGroup(
                 label="Models",
+                info="Every chosen model hears the same recording. Texts are in random order, and "
+                "model names appear after saving, so they cannot influence the grade. Fewer "
+                "models are faster. To add a model to this list, choose it once in the Live tab.",
                 choices=model_choices(at_start),
                 value=[model.id for model in at_start],
             )
@@ -357,6 +413,7 @@ def build_training_tab(
         [*results, *outputs, recorder],
         **QUICK,
     )
+    correct.change(on_correct, [draft, correct], outputs, **QUICK)
     # Anything that leaves the current recording also stops the models still working on it.
     leave = {"cancels": [recorded], **QUICK}
     tab.select(
@@ -365,13 +422,13 @@ def build_training_tab(
     speaker.input(
         on_speaker,
         [speaker, mode, draft],
-        [consent_box, new_speaker, agree, work, *task],
+        [consent_box, new_speaker, agree, mode, work, *task],
         **leave,
     )
     begin.click(
         on_begin,
         [speaker, nickname, split, agree, mode],
-        [speaker, consent_box, nickname, split, agree, work, *task],
+        [speaker, consent_box, nickname, split, agree, mode, work, *task],
         **QUICK,
     )
     mode.input(on_next, [speaker, mode, phrase, draft], task, **leave)

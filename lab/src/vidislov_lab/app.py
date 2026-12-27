@@ -26,29 +26,12 @@ from vidislov_lab.models import (
 )
 from vidislov_lab.storage import Storage
 from vidislov_lab.training_tab import build_training_tab
-from vidislov_lab.ui import QUICK, status_line
+from vidislov_lab.ui import CSS, QUICK, THEME, status_line
 
 DEFAULT_MODEL = "whisper-small"
 CHUNK_S = 0.25  # how often the browser sends audio
 REFRESH_S = 0.5  # how often the page asks for new text
 STOP_GRACE_S = 0.5  # time for audio already on its way to arrive after stop
-
-CSS = """
-#captions textarea {
-    font-size: 2rem; line-height: 1.5;
-    background: #000; color: #fff; -webkit-text-fill-color: #fff; opacity: 1;
-}
-.states .state {
-    font-size: 1.4rem; font-weight: 600; padding: 0.5rem 1rem;
-    background: #000; color: #fff; border-left: 0.75rem solid #9e9e9e;
-}
-#model-status .state { font-size: 1rem; }
-.states .listening, .states .ready { border-color: #4caf50; }
-.states .transcribing { border-color: #42a5f5; }
-.states .loading, .states .starting { border-color: #ffeb3b; }
-.states .lagging, .states .problem { background: #ffeb3b; color: #000; border-color: #d50000; }
-.phrase { font-size: 1.8rem; line-height: 1.4; padding: 0.5rem 0; }
-"""
 
 
 def build_page(
@@ -90,7 +73,7 @@ def build_page(
         model_status = status_line(model.state, model.message)
         if model.selected:
             about = f"License: {model.selected.license}. {model.selected.notes}"
-            model_status += f"<p>{html.escape(about)}</p>"
+            model_status += f'<p class="note">{html.escape(about)}</p>'
         # Redrawing the list closes it, so do that only when something changed.
         selector = gr.skip()
         if model.changes != seen_changes:
@@ -106,33 +89,39 @@ def build_page(
 
     with gr.Blocks(title="vidislov lab", analytics_enabled=False) as page:
         with gr.Tab("Live"):
-            selector = gr.Dropdown(
-                label="Model (shared by all open pages)",
-                choices=choices(),
-                value=None,
-                filterable=False,
-                interactive=False,  # until the first refresh
-            )
-            with gr.Column(elem_classes="states"):
-                model_status = gr.HTML(elem_id="model-status")
-                status = gr.HTML()
             seen_changes = gr.State(-1)
-            microphone = gr.Audio(
-                label="Microphone", sources=["microphone"], streaming=True, type="filepath"
-            )
-            captions = gr.Textbox(
-                label="Text",
-                elem_id="captions",
-                lines=10,
-                max_lines=10,
-                interactive=False,
-                autoscroll=True,
-            )
-            clear = gr.Button("Clear text")
+            with gr.Row():
+                with gr.Column(scale=1, min_width=280):
+                    microphone = gr.Audio(
+                        label="Microphone", sources=["microphone"], streaming=True, type="filepath"
+                    )
+                    with gr.Column(elem_classes=["states", "live-status"]):
+                        status = gr.HTML()
+                    selector = gr.Dropdown(
+                        label="Model (shared by all open pages)",
+                        choices=choices(),
+                        value=None,
+                        filterable=False,
+                        interactive=False,  # until the first refresh
+                    )
+                    with gr.Column(elem_classes="states"):
+                        model_status = gr.HTML()
+                    clear = gr.Button("Clear text")
+                with gr.Column(scale=3, min_width=320):
+                    captions = gr.Textbox(
+                        label="Text",
+                        elem_id="captions",
+                        lines=10,
+                        max_lines=10,
+                        interactive=False,
+                        autoscroll=True,
+                    )
         with gr.Tab("Training") as training:
             build_training_tab(training, storage, comparison, models)
         with gr.Tab("Analytics"):
-            gr.Markdown("Coming soon")
+            gr.Markdown(
+                "Not built yet. This tab will compare the models on recordings of the test voices."
+            )
 
         microphone.start_recording(on_start, **QUICK)
         # Without a time limit the stream runs until the user stops it.
@@ -162,7 +151,16 @@ def main() -> None:
         live.start()
         live.select(find_model(models, DEFAULT_MODEL))
         page = build_page(live, models, Storage(), Comparison(load, busy))
-        page.launch(server_name="127.0.0.1", share=False, inbrowser=True, css=CSS)
+        page.launch(
+            server_name="127.0.0.1",
+            share=False,
+            inbrowser=True,
+            css=CSS,
+            theme=THEME,
+            footer_links=["settings"],
+            # Gradio would keep recordings and texts in the browser, out of reach of deletion.
+            run_history=False,
+        )
 
 
 if __name__ == "__main__":
