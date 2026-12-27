@@ -6,8 +6,8 @@ One file per step, one Claude Code session per step. Start each session with:
 
 | Step | Result | Status |
 | --- | --- | --- |
-| [00 Rename](00-rename.md) | Code uses the name `vidislov` | code done, not confirmed |
-| [01 Live tab](01-live-tab.md) | Web page with start/stop and live text | code written, not confirmed |
+| [00 Rename](00-rename.md) | Code uses the name `vidislov` | done |
+| [01 Live tab](01-live-tab.md) | Web page with start/stop and live text | done |
 | [02 Model selection](02-model-selection.md) | Choose a model in the UI | todo |
 | [03 Training tab](03-training-tab.md) | Record, grade and correct phrases; saved as data | todo |
 | [04 Sharing](04-sharing.md) | Friends can use it from their own devices | todo |
