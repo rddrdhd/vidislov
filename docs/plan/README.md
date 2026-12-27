@@ -8,7 +8,7 @@ One file per step, one Claude Code session per step. Start each session with:
 | --- | --- | --- |
 | [00 Rename](00-rename.md) | Code uses the name `vidislov` | done |
 | [01 Live tab](01-live-tab.md) | Web page with start/stop and live text | done |
-| [02 Model selection](02-model-selection.md) | Choose a model in the UI | todo |
+| [02 Model selection](02-model-selection.md) | Choose a model in the UI | done |
 | [03 Training tab](03-training-tab.md) | Record, grade and correct phrases; saved as data | todo |
 | [04 Sharing](04-sharing.md) | Friends can use it from their own devices | todo |
 | [05 Analytics tab](05-analytics-tab.md) | Fair comparison of models and versions | todo |
@@ -42,9 +42,23 @@ and handles later corrections, deletions and analytics queries.
 analytics numbers mean nothing.
 
 **Lab internals (step 01).** `adapter.py` and `live.py` do not import Gradio; only `app.py` does.
-`live.py` runs one worker thread that loads the model and does every transcription, one at a time.
+`live.py` runs one worker thread that does every transcription, one at a time.
 Sessions are keyed by Gradio's session hash. The browser sends each piece of audio as a temporary WAV
 file, which `app.py` deletes as soon as it is read.
+
+**Models (step 02).** `lab/models.toml` is the list; `models.py` reads it, downloads and loads. One
+model is shared by all open pages. A separate thread loads a new model while the old one keeps
+working, so both are in memory for a moment. `LiveService.model_state().in_use` is the model in use.
+A switch can happen between two utterances, so anything that stores a result (step 03) must take the
+model `id` together with the text, inside `LiveService._transcribe`.
+
+**FastConformer runs through onnx-asr** (MIT), which computes the input features. The model card does
+not say which features it needs; NeMo's defaults (80 mel bands, 8x subsampling) work. In a first try by
+the user it was the best of three models. That is an impression, not a measurement (step 05).
+
+**Both Czech models are tied to Common Voice.** The fayx model names a model trained on Common Voice
+11 as its origin. The FastConformer reports its results on Common Voice 21 and does not state its
+training data. Do not compare models on Common Voice alone (step 05).
 
 ## Can corrections improve the model?
 

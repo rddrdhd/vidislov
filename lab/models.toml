@@ -1,0 +1,58 @@
+# Models the lab can use. To add one, add an entry; Whisper-type models need no code.
+#
+# id           Stored with results. Never reuse it for other weights or another revision: add a new
+#              entry with a new id instead.
+# backend      "whisper" (CTranslate2 format) or "nemo-ctc" (ONNX)
+# repo         Hugging Face repository, together with revision (full commit hash) and download_mb
+# folder       Instead of repo: a local folder, relative to the project root,
+#              for example "models/vidislov-small-v1"
+# license      Check it before adding a model.
+# notes        Optional, shown in the lab. Credit the author here if the license requires it.
+
+[[models]]
+id = "whisper-tiny"
+name = "Whisper tiny"
+backend = "whisper"
+repo = "Systran/faster-whisper-tiny"
+revision = "d90ca5fe260221311c53c58e660288d3deb8d356"
+download_mb = 78
+license = "MIT"
+
+[[models]]
+id = "whisper-base"
+name = "Whisper base"
+backend = "whisper"
+repo = "Systran/faster-whisper-base"
+revision = "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66"
+download_mb = 148
+license = "MIT"
+
+[[models]]
+id = "whisper-small"
+name = "Whisper small"
+backend = "whisper"
+repo = "Systran/faster-whisper-small"
+revision = "536b0662742c02347bc0e980a01041f333bce120"
+download_mb = 486
+license = "MIT"
+
+# Has no tokenizer.json, so faster-whisper also downloads the one from openai/whisper-tiny (2 MB).
+[[models]]
+id = "whisper-small-cs-fayx"
+name = "Whisper small, Czech (fayx)"
+backend = "whisper"
+repo = "fayx/faster-whisper-small-cs"
+revision = "dbe5f563183aab7cea1e88045f7d1489fea1c9dd"
+download_mb = 485
+license = "Apache 2.0"
+notes = "Empty model card. Its metadata names mikr/whisper-small-cs-cv11, trained on Common Voice 11, as its origin."
+
+[[models]]
+id = "fastconformer-small-cs-int8"
+name = "FastConformer small, Czech"
+backend = "nemo-ctc"
+repo = "comodoro/stt_cs_fastconformer_ctc_small"
+revision = "48972df9209ab874a6d885cf4845f6c2c8c07dae"
+download_mb = 21
+license = "CC BY 4.0"
+notes = "By Vojtěch Drábek (comodoro on Hugging Face). Training data not stated."

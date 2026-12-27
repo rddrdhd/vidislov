@@ -11,7 +11,9 @@ license = "MIT"
 dependencies = [
     "av>=11",
     "gradio>=6.34,<7",
+    "huggingface-hub>=2.8,<3",
     "numpy>=1.26",
+    "onnx-asr[cpu]>=0.13,<0.14",
     "python-dotenv>=1.0",
     "vidislov",
 ]

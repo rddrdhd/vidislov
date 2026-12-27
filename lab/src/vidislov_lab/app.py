@@ -13,9 +13,10 @@ import gradio as gr
 from dotenv import load_dotenv
 from gradio.processing_utils import audio_from_file
 
-from vidislov.transcriber import Transcriber
 from vidislov_lab.live import LiveService
+from vidislov_lab.models import ModelInfo, find_model, label, load_model, read_models
 
+DEFAULT_MODEL = "whisper-small"
 CHUNK_S = 0.25  # how often the browser sends audio
 REFRESH_S = 0.5  # how often the page asks for new text
 STOP_GRACE_S = 0.5  # time for audio already on its way to arrive after stop
@@ -25,18 +26,26 @@ CSS = """
     font-size: 2rem; line-height: 1.5;
     background: #000; color: #fff; -webkit-text-fill-color: #fff; opacity: 1;
 }
-#status .state {
+#states .state {
     font-size: 1.4rem; font-weight: 600; padding: 0.5rem 1rem;
     background: #000; color: #fff; border-left: 0.75rem solid #9e9e9e;
 }
-#status .listening { border-color: #4caf50; }
-#status .transcribing { border-color: #42a5f5; }
-#status .loading, #status .starting { border-color: #ffeb3b; }
-#status .lagging, #status .problem { background: #ffeb3b; color: #000; border-color: #d50000; }
+#model-status .state { font-size: 1rem; }
+#states .listening, #states .ready { border-color: #4caf50; }
+#states .transcribing { border-color: #42a5f5; }
+#states .loading, #states .starting { border-color: #ffeb3b; }
+#states .lagging, #states .problem { background: #ffeb3b; color: #000; border-color: #d50000; }
 """
 
 
-def build_page(live: LiveService) -> gr.Blocks:
+def status_line(state: str, message: str) -> str:
+    return f'<div class="state {state}" role="status">{html.escape(message)}</div>'
+
+
+def build_page(live: LiveService, models: dict[str, ModelInfo]) -> gr.Blocks:
+    def choices() -> list[tuple[str, str]]:
+        return [(label(model), model.id) for model in models.values()]
+
     def on_audio(path: str | None, request: gr.Request) -> None:
         if path is None:
             return
@@ -59,10 +68,27 @@ def build_page(live: LiveService) -> gr.Blocks:
         live.session(request.session_hash).clear()
         return ""
 
-    def refresh(request: gr.Request) -> tuple[str, str]:
-        state, message = live.status(request.session_hash)
-        status = f'<div class="state {state}" role="status">{html.escape(message)}</div>'
-        return status, live.session(request.session_hash).text
+    def on_select(model_id: str) -> None:
+        live.select(find_model(models, model_id))
+
+    def refresh(seen_changes: int, request: gr.Request) -> tuple:
+        status = status_line(*live.status(request.session_hash))
+        text = live.session(request.session_hash).text
+
+        model = live.model_state()
+        model_status = status_line(model.state, model.message)
+        if model.selected:
+            about = f"License: {model.selected.license}. {model.selected.notes}"
+            model_status += f"<p>{html.escape(about)}</p>"
+        # Redrawing the list closes it, so do that only when something changed.
+        selector = gr.skip()
+        if model.changes != seen_changes:
+            selector = gr.update(
+                choices=choices(),
+                value=model.selected.id if model.selected else None,
+                interactive=not model.is_loading,
+            )
+        return status, text, model_status, selector, model.changes
 
     def on_close(request: gr.Request) -> None:
         live.close(request.session_hash)
@@ -72,7 +98,17 @@ def build_page(live: LiveService) -> gr.Blocks:
 
     with gr.Blocks(title="vidislov lab", analytics_enabled=False) as page:
         with gr.Tab("Live"):
-            status = gr.HTML(elem_id="status")
+            selector = gr.Dropdown(
+                label="Model (shared by all open pages)",
+                choices=choices(),
+                value=None,
+                filterable=False,
+                interactive=False,  # until the first refresh
+            )
+            with gr.Column(elem_id="states"):
+                model_status = gr.HTML(elem_id="model-status")
+                status = gr.HTML()
+            seen_changes = gr.State(-1)
             microphone = gr.Audio(
                 label="Microphone", sources=["microphone"], streaming=True, type="filepath"
             )
@@ -95,19 +131,28 @@ def build_page(live: LiveService) -> gr.Blocks:
         microphone.stream(on_audio, microphone, stream_every=CHUNK_S, time_limit=None, **quick)
         microphone.stop_recording(on_stop, **quick)
         clear.click(on_clear, outputs=captions, **quick)
-        gr.Timer(REFRESH_S).tick(refresh, outputs=[status, captions], **quick)
+        selector.input(on_select, selector, **quick)
+        gr.Timer(REFRESH_S).tick(
+            refresh,
+            inputs=seen_changes,
+            outputs=[status, captions, model_status, selector, seen_changes],
+            **quick,
+        )
         page.unload(on_close)
     return page
 
 
 def main() -> None:
     load_dotenv(".env")
+    models = read_models()
     # A private folder, removed at exit, for the audio pieces Gradio writes to disk.
     with tempfile.TemporaryDirectory(prefix="vidislov-lab-", ignore_cleanup_errors=True) as temp:
         os.environ["GRADIO_TEMP_DIR"] = temp
-        live = LiveService(Transcriber)
+        live = LiveService(load_model)
         live.start()
-        build_page(live).launch(server_name="127.0.0.1", share=False, inbrowser=True, css=CSS)
+        live.select(find_model(models, DEFAULT_MODEL))
+        page = build_page(live, models)
+        page.launch(server_name="127.0.0.1", share=False, inbrowser=True, css=CSS)
 
 
 if __name__ == "__main__":

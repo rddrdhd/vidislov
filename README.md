@@ -55,11 +55,11 @@ python3 -m venv .venv
 
 ## Lab (web page)
 
-The lab is a separate package with a web page for trying the model. It opens only on your own
+The lab is a separate package with a web page for trying models. It opens only on your own
 computer. Run `setup.ps1` first, then:
 
 ```powershell
-.\scripts\setup-lab.ps1   # once: installs the lab into the same .venv
+.\scripts\setup-lab.ps1   # once, and after updates: installs the lab into the same .venv
 .\scripts\lab.ps1         # start and open the page; Ctrl+C stops
 ```
 
@@ -67,6 +67,25 @@ Press the record button on the **Live** tab, allow the microphone, and speak. Te
 pause. The line above the text shows what is happening, including when transcription falls behind.
 Audio is not kept: the browser's short pieces are deleted as soon as they are read. The **Training**
 and **Analytics** tabs are not built yet.
+
+### Models
+
+Choose the model at the top of the **Live** tab. The list shows each model's download size and
+whether it is already on your computer. A model is downloaded the first time you choose it. The
+previous model keeps working until the new one is ready, and stays in use if the new one fails to
+load.
+
+| Model | Download | License |
+| --- | --- | --- |
+| [Whisper tiny](https://huggingface.co/Systran/faster-whisper-tiny) | 78 MB | MIT |
+| [Whisper base](https://huggingface.co/Systran/faster-whisper-base) | 148 MB | MIT |
+| [Whisper small](https://huggingface.co/Systran/faster-whisper-small) (default) | 486 MB | MIT |
+| [Whisper small, Czech](https://huggingface.co/fayx/faster-whisper-small-cs) by fayx | 485 MB | Apache 2.0 |
+| [FastConformer small, Czech](https://huggingface.co/comodoro/stt_cs_fastconformer_ctc_small) by Vojtěch Drábek | 21 MB | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+To add a Whisper-type model in CTranslate2 format, add an entry to
+[lab/models.toml](lab/models.toml), which explains the fields, and restart the lab. Check the
+model's license first.
 
 `test.ps1` includes the lab's tests if the lab is installed.
 
@@ -91,7 +110,10 @@ the history.
 | `src/vidislov/transcriber.py` | Speech model |
 | `tests/` | Tests; they need no microphone or model |
 | `lab/src/vidislov_lab/adapter.py` | Converts browser audio for the segmenter |
-| `lab/src/vidislov_lab/live.py` | Live sessions and the transcription worker |
+| `lab/models.toml` | List of models |
+| `lab/src/vidislov_lab/models.py` | Reads the list, downloads and loads models |
+| `lab/src/vidislov_lab/nemo.py` | Backend for FastConformer models |
+| `lab/src/vidislov_lab/live.py` | Live sessions, model switching and the transcription worker |
 | `lab/src/vidislov_lab/app.py` | Web page (Gradio) |
 | `lab/tests/` | Lab tests |
 | `CLAUDE.md`, `.claude/` | Instructions and permissions for Claude Code |
