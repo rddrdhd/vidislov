@@ -1,0 +1,91 @@
+# czstt: live Czech speech-to-text
+
+Speak Czech into a microphone and read it as text. Everything runs locally: after the model is
+downloaded, no audio leaves your computer.
+
+The long-term goal is a model small enough for wearable hardware, such as glasses that show live
+captions to deaf and hard-of-hearing people.
+
+**Status:** early prototype. Text appears after each pause in speech, not word by word.
+Do not rely on it where a mistake could cause harm.
+
+## Requirements
+
+- Python 3.11 or newer
+- A microphone
+- About 1 GB of free disk space (no graphics card needed)
+
+## How to run (Windows)
+
+In PowerShell, from the project folder:
+
+```powershell
+.\scripts\setup.ps1   # once: creates .venv and installs everything
+.\scripts\test.ps1    # optional: check that it works
+.\scripts\run.ps1     # start; Ctrl+C stops
+```
+
+The first run downloads the model (about 480 MB).
+
+If PowerShell says that running scripts is disabled, allow local scripts for your user once:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+## How to run (Linux, macOS)
+
+Not tested yet. On Linux, install PortAudio first (`sudo apt install libportaudio2`).
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/python -m pytest
+.venv/bin/czstt
+```
+
+## Options
+
+```powershell
+.\scripts\run.ps1 --model base       # smaller and faster, less accurate
+.\scripts\run.ps1 --list-devices     # show microphones
+.\scripts\run.ps1 --device 1         # use microphone number 1
+.\scripts\run.ps1 --threshold 0.02   # raise in a noisy room, lower if speech is missed
+```
+
+## Secrets
+
+No secrets are needed for the default model. If you need a Hugging Face token, put it in `.env`,
+which setup creates from [.env.example](.env.example) and git ignores. Never commit a real token.
+If you ever do, revoke it straight away: deleting it in a later commit does not remove it from
+the history.
+
+## Development
+
+```powershell
+.\scripts\lint.ps1        # check style
+.\scripts\lint.ps1 -Fix   # fix style
+```
+
+| Path | Purpose |
+| --- | --- |
+| `src/czstt/cli.py` | Command line and microphone loop |
+| `src/czstt/segmenter.py` | Splits audio into utterances at pauses |
+| `src/czstt/transcriber.py` | Speech model |
+| `tests/` | Tests; they need no microphone or model |
+| `CLAUDE.md`, `.claude/` | Instructions and permissions for Claude Code |
+
+## Roadmap
+
+1. Working baseline with Whisper `small`
+2. Measure word error rate, speed and memory on a fixed Czech test set
+3. Compare with much smaller models, starting with
+   [stt_cs_fastconformer_ctc_small](https://huggingface.co/comodoro/stt_cs_fastconformer_ctc_small)
+   (21 MB quantized, CC BY 4.0; its author reports 15.5% word error rate on Common Voice Czech 21)
+4. Fine-tune the best candidate
+5. Word-by-word captions, then small hardware
+
+## License
+
+Code: [MIT](LICENSE). Models are downloaded separately under their own licenses; the default,
+[faster-whisper-small](https://huggingface.co/Systran/faster-whisper-small), is MIT.
