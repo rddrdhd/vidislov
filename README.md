@@ -53,6 +53,23 @@ python3 -m venv .venv
 .\scripts\run.ps1 --threshold 0.02   # raise in a noisy room, lower if speech is missed
 ```
 
+## Lab (web page)
+
+The lab is a separate package with a web page for trying the model. It opens only on your own
+computer. Run `setup.ps1` first, then:
+
+```powershell
+.\scripts\setup-lab.ps1   # once: installs the lab into the same .venv
+.\scripts\lab.ps1         # start and open the page; Ctrl+C stops
+```
+
+Press the record button on the **Live** tab, allow the microphone, and speak. Text appears after each
+pause. The line above the text shows what is happening, including when transcription falls behind.
+Audio is not kept: the browser's short pieces are deleted as soon as they are read. The **Training**
+and **Analytics** tabs are not built yet.
+
+`test.ps1` includes the lab's tests if the lab is installed.
+
 ## Secrets
 
 No secrets are needed for the default model. If you need a Hugging Face token, put it in `.env`,
@@ -73,6 +90,10 @@ the history.
 | `src/vidislov/segmenter.py` | Splits audio into utterances at pauses |
 | `src/vidislov/transcriber.py` | Speech model |
 | `tests/` | Tests; they need no microphone or model |
+| `lab/src/vidislov_lab/adapter.py` | Converts browser audio for the segmenter |
+| `lab/src/vidislov_lab/live.py` | Live sessions and the transcription worker |
+| `lab/src/vidislov_lab/app.py` | Web page (Gradio) |
+| `lab/tests/` | Lab tests |
 | `CLAUDE.md`, `.claude/` | Instructions and permissions for Claude Code |
 
 ## Roadmap

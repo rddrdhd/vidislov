@@ -27,7 +27,7 @@ vidislov = "vidislov.cli:main"
 where = ["src"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "lab/tests"]
 
 [tool.ruff]
 line-length = 100

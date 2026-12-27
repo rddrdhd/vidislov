@@ -33,3 +33,26 @@ def test_short_click_is_ignored():
 def test_long_speech_is_split():
     result = feed_all(Segmenter(max_s=3.0), [LOUD] * 200)
     assert [len(u) for u in result] == [3 * SAMPLE_RATE] * 2
+
+
+def test_flush_returns_unfinished_speech():
+    segmenter = Segmenter()
+    assert feed_all(segmenter, [LOUD] * 40) == []
+    assert len(segmenter.flush()) == 40 * BLOCK_SIZE
+    assert segmenter.flush() is None
+
+
+def test_flush_ignores_silence_and_clicks():
+    segmenter = Segmenter()
+    feed_all(segmenter, [QUIET] * 50)
+    assert segmenter.flush() is None
+    feed_all(segmenter, [LOUD] * 2)
+    assert segmenter.flush() is None
+
+
+def test_flush_forgets_audio_from_before():
+    segmenter = Segmenter()
+    feed_all(segmenter, [QUIET] * 50)
+    segmenter.flush()
+    feed_all(segmenter, [LOUD] * 40)
+    assert len(segmenter.flush()) == 40 * BLOCK_SIZE

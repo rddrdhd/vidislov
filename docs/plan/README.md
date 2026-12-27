@@ -6,8 +6,8 @@ One file per step, one Claude Code session per step. Start each session with:
 
 | Step | Result | Status |
 | --- | --- | --- |
-| [00 Rename](00-rename.md) | Code uses the name `vidislov` | todo |
-| [01 Live tab](01-live-tab.md) | Web page with start/stop and live text | todo |
+| [00 Rename](00-rename.md) | Code uses the name `vidislov` | code done, not confirmed |
+| [01 Live tab](01-live-tab.md) | Web page with start/stop and live text | code written, not confirmed |
 | [02 Model selection](02-model-selection.md) | Choose a model in the UI | todo |
 | [03 Training tab](03-training-tab.md) | Record, grade and correct phrases; saved as data | todo |
 | [04 Sharing](04-sharing.md) | Friends can use it from their own devices | todo |
@@ -40,6 +40,11 @@ and handles later corrections, deletions and analytics queries.
 
 **Test data is never trained on.** See step 03 for how data is split. Without this rule, the
 analytics numbers mean nothing.
+
+**Lab internals (step 01).** `adapter.py` and `live.py` do not import Gradio; only `app.py` does.
+`live.py` runs one worker thread that loads the model and does every transcription, one at a time.
+Sessions are keyed by Gradio's session hash. The browser sends each piece of audio as a temporary WAV
+file, which `app.py` deletes as soon as it is read.
 
 ## Can corrections improve the model?
 

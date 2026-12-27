@@ -55,8 +55,12 @@ class Segmenter:
 
         if self._quiet_run < self._pause and len(self._current) < self._max:
             return None
+        return self.flush()
 
+    def flush(self) -> np.ndarray | None:
+        """End the current utterance now and return it, or None if there was no speech."""
         # Very short sounds are clicks or knocks, not speech.
         utterance = np.concatenate(self._current) if self._loud >= self._min_speech else None
         self._reset()
+        self._preroll.clear()
         return utterance

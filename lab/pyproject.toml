@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vidislov-lab"
+version = "0.1.0"
+description = "Web page for trying and improving vidislov"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "av>=11",
+    "gradio>=6.34,<7",
+    "numpy>=1.26",
+    "python-dotenv>=1.0",
+    "vidislov",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

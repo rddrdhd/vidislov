@@ -1,0 +1,114 @@
+"""The lab web page. Start it with scripts/lab.ps1."""
+
+import html
+import os
+import tempfile
+import time
+from pathlib import Path
+
+# Gradio reads this when it is imported.
+os.environ["GRADIO_ANALYTICS_ENABLED"] = "False"
+
+import gradio as gr
+from dotenv import load_dotenv
+from gradio.processing_utils import audio_from_file
+
+from vidislov.transcriber import Transcriber
+from vidislov_lab.live import LiveService
+
+CHUNK_S = 0.25  # how often the browser sends audio
+REFRESH_S = 0.5  # how often the page asks for new text
+STOP_GRACE_S = 0.5  # time for audio already on its way to arrive after stop
+
+CSS = """
+#captions textarea {
+    font-size: 2rem; line-height: 1.5;
+    background: #000; color: #fff; -webkit-text-fill-color: #fff; opacity: 1;
+}
+#status .state {
+    font-size: 1.4rem; font-weight: 600; padding: 0.5rem 1rem;
+    background: #000; color: #fff; border-left: 0.75rem solid #9e9e9e;
+}
+#status .listening { border-color: #4caf50; }
+#status .transcribing { border-color: #42a5f5; }
+#status .loading, #status .starting { border-color: #ffeb3b; }
+#status .lagging, #status .problem { background: #ffeb3b; color: #000; border-color: #d50000; }
+"""
+
+
+def build_page(live: LiveService) -> gr.Blocks:
+    def on_audio(path: str | None, request: gr.Request) -> None:
+        if path is None:
+            return
+        try:
+            sample_rate, samples = audio_from_file(path)
+        finally:
+            Path(path).unlink(missing_ok=True)  # do not leave recordings behind
+        live.session(request.session_hash).feed(sample_rate, samples)
+
+    def on_start(request: gr.Request) -> None:
+        live.session(request.session_hash).start()
+
+    def on_stop(request: gr.Request) -> None:
+        session = live.session(request.session_hash)
+        session.stop()
+        time.sleep(STOP_GRACE_S)
+        session.flush()
+
+    def on_clear(request: gr.Request) -> str:
+        live.session(request.session_hash).clear()
+        return ""
+
+    def refresh(request: gr.Request) -> tuple[str, str]:
+        state, message = live.status(request.session_hash)
+        status = f'<div class="state {state}" role="status">{html.escape(message)}</div>'
+        return status, live.session(request.session_hash).text
+
+    def on_close(request: gr.Request) -> None:
+        live.close(request.session_hash)
+
+    # Handlers are quick, and one page must not wait for another.
+    quick = {"concurrency_limit": None, "show_progress": "hidden"}
+
+    with gr.Blocks(title="vidislov lab", analytics_enabled=False) as page:
+        with gr.Tab("Live"):
+            status = gr.HTML(elem_id="status")
+            microphone = gr.Audio(
+                label="Microphone", sources=["microphone"], streaming=True, type="filepath"
+            )
+            captions = gr.Textbox(
+                label="Text",
+                elem_id="captions",
+                lines=10,
+                max_lines=10,
+                interactive=False,
+                autoscroll=True,
+            )
+            clear = gr.Button("Clear text")
+        with gr.Tab("Training"):
+            gr.Markdown("Coming soon")
+        with gr.Tab("Analytics"):
+            gr.Markdown("Coming soon")
+
+        microphone.start_recording(on_start, **quick)
+        # Without a time limit the stream runs until the user stops it.
+        microphone.stream(on_audio, microphone, stream_every=CHUNK_S, time_limit=None, **quick)
+        microphone.stop_recording(on_stop, **quick)
+        clear.click(on_clear, outputs=captions, **quick)
+        gr.Timer(REFRESH_S).tick(refresh, outputs=[status, captions], **quick)
+        page.unload(on_close)
+    return page
+
+
+def main() -> None:
+    load_dotenv(".env")
+    # A private folder, removed at exit, for the audio pieces Gradio writes to disk.
+    with tempfile.TemporaryDirectory(prefix="vidislov-lab-", ignore_cleanup_errors=True) as temp:
+        os.environ["GRADIO_TEMP_DIR"] = temp
+        live = LiveService(Transcriber)
+        live.start()
+        build_page(live).launch(server_name="127.0.0.1", share=False, inbrowser=True, css=CSS)
+
+
+if __name__ == "__main__":
+    main()
