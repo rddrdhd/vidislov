@@ -1,4 +1,4 @@
-# czstt: live Czech speech-to-text
+# vidislov: live Czech speech-to-text
 
 Speak Czech into a microphone and read it as text. Everything runs locally: after the model is
 downloaded, no audio leaves your computer.
@@ -41,7 +41,7 @@ Not tested yet. On Linux, install PortAudio first (`sudo apt install libportaudi
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 .venv/bin/python -m pytest
-.venv/bin/czstt
+.venv/bin/vidislov
 ```
 
 ## Options
@@ -69,13 +69,15 @@ the history.
 
 | Path | Purpose |
 | --- | --- |
-| `src/czstt/cli.py` | Command line and microphone loop |
-| `src/czstt/segmenter.py` | Splits audio into utterances at pauses |
-| `src/czstt/transcriber.py` | Speech model |
+| `src/vidislov/cli.py` | Command line and microphone loop |
+| `src/vidislov/segmenter.py` | Splits audio into utterances at pauses |
+| `src/vidislov/transcriber.py` | Speech model |
 | `tests/` | Tests; they need no microphone or model |
 | `CLAUDE.md`, `.claude/` | Instructions and permissions for Claude Code |
 
 ## Roadmap
+
+The current steps are described in [docs/plan/](docs/plan/README.md). In the longer run:
 
 1. Working baseline with Whisper `small`
 2. Measure word error rate, speed and memory on a fixed Czech test set

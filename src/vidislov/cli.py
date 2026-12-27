@@ -6,12 +6,12 @@ import sys
 
 from dotenv import load_dotenv
 
-from czstt.segmenter import BLOCK_SIZE, SAMPLE_RATE, Segmenter
-from czstt.transcriber import Transcriber
+from vidislov.segmenter import BLOCK_SIZE, SAMPLE_RATE, Segmenter
+from vidislov.transcriber import Transcriber
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="czstt", description="Live Czech speech-to-text")
+    parser = argparse.ArgumentParser(prog="vidislov", description="Live Czech speech-to-text")
     parser.add_argument(
         "--model",
         default="small",

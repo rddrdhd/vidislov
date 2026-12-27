@@ -1,6 +1,6 @@
 import numpy as np
 
-from czstt.segmenter import BLOCK_SIZE, SAMPLE_RATE, Segmenter
+from vidislov.segmenter import BLOCK_SIZE, SAMPLE_RATE, Segmenter
 
 LOUD = np.full(BLOCK_SIZE, 0.1, dtype=np.float32)
 QUIET = np.zeros(BLOCK_SIZE, dtype=np.float32)

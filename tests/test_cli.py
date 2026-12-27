@@ -1,4 +1,4 @@
-from czstt.cli import build_parser
+from vidislov.cli import build_parser
 
 
 def test_defaults():

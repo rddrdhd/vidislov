@@ -1,4 +1,4 @@
-# czstt
+# vidislov
 
 Live Czech speech-to-text. Long-term goal: a model small enough for wearable hardware such as
 glasses, giving deaf people live captions. Model size and latency matter as much as accuracy.
@@ -30,7 +30,13 @@ Scripts must work in Windows PowerShell 5.1: ASCII only, no `&&`, check `$LASTEX
 
 ## Code
 
-`src/czstt/`: `cli.py` (microphone loop) -> `segmenter.py` (split at pauses) ->
+`src/vidislov/`: `cli.py` (microphone loop) -> `segmenter.py` (split at pauses) ->
 `transcriber.py` (the only file that knows about the speech model).
 
 Tests must not need a microphone, a model download or the network.
+
+## Plan
+
+Work is split into steps in `docs/plan/`, one session per step. Read `docs/plan/README.md` first: it
+has the order, status and decisions. Stay within the current step, and update its status when the
+user confirms it is done.
